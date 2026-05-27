@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DF Language System</title>
+    <meta name="theme-color" content="#10b981">
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <style>
+        :root {
+            --df-primary: #10b981;
+            --df-secondary: #059669;
+            --bg-color: #020617;
+            --card-bg: #1e293b;
+            --text-light: #f8fafc;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Nyala', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+
+        h2 {
+            color: var(--df-primary);
+            letter-spacing: 2px;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            text-transform: uppercase;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 15px;
+            background: #0f172a;
+            border: 2px solid #334155;
+            border-radius: 15px;
+            color: #fff;
+            font-size: 18px;
+            resize: none;
+            box-sizing: border-box;
+            outline: none;
+            margin-bottom: 1rem;
+        }
+
+        .output-box {
+            background: rgba(16, 185, 129, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid var(--df-primary);
+            min-height: 50px;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        #outputText {
+            margin: 0;
+            font-size: 1.2rem;
+            word-wrap: break-word;
+            color: #fff;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        button {
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .copy-btn { background: var(--df-primary); color: #020617; }
+        .share-btn { background: #3b82f6; color: white; }
+        button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>DF SYSTEM</h2>
+    <textarea id="inputText" placeholder="Enter Text..."></textarea>
+    <div class="output-box"><p id="outputText"></p></div>
+    <div class="btn-group">
+        <button class="copy-btn" onclick="copyToClipboard()">Copy Text</button>
+        <button class="share-btn" onclick="shareResult()">Share Code</button>
+    </div>
+</div>
+
+<script>
+    const amharic = "ሀሁሂሃሄህሆለሉሊላሌልሎሐሑሒሓሔሕሖመሙሚማሜምሞሠሡሢሣሤሥሦረሩሪራሬርሮሰሱሲሳሴስሶሸሹሺሻሼሽሾቀቁቂቃቄቅቆበቡቢባቤብቦተቱቲታቴትቶቸቹቺቻቼችቾኀኁኂኃኄኅኆነኑኒናኔንኖኘኙኚኛኜኝኞአኡኢአኤእኦከኩኪካኬክኮኸኹኺኻኼኽኾወዉዊዋዌውዎዐዑዒዓዔዕዖዘዙዚዛዜዝዞዠዡዢዣዤዥዦየዩዪያዬይዮደዱዲዳዴድዶጀጁጂጃጄጅጆገጉጊጋጌግጎጠጡጢጣጤጥጦጨጩጪጫጬጭጮጰጱጲጳጴጵጶጸጹጺጻጼጽጾፀፁፂፃፄፅፆፈፉፊፋፌፍፎፐፑፒፓፔፕፖ";
+    const reversedAm = [...amharic].reverse().join('');
+    const abc = "abcdefghijklmnopqrstuvwxyz";
+    const zyx = "zyxwvutsrqponmlkjihgfedcba";
+
+    const input = document.getElementById('inputText');
+    const output = document.getElementById('outputText');
+
+    input.addEventListener('input', () => {
+        let result = "";
+        for (let char of input.value) {
+            const amIndex = amharic.indexOf(char);
+            const enIndex = abc.indexOf(char.toLowerCase());
+            if (amIndex !== -1) {
+                result += reversedAm[amIndex];
+            } else if (enIndex !== -1) {
+                const converted = zyx[enIndex];
+                result += (char === char.toUpperCase()) ? converted.toUpperCase() : converted;
+            } else {
+                result += char;
+            }
+        }
+        output.innerText = result;
+    });
+
+    function copyToClipboard() {
+        const text = output.innerText;
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = document.querySelector('.copy-btn');
+            const originalText = btn.innerText;
+            btn.innerText = "Copied!";
+            setTimeout(() => { btn.innerText = originalText; }, 2000);
+        });
+    }
+
+    async function shareResult() {
+        const text = output.innerText;
+        if (!text) return;
+        if (navigator.share) {
+            try { await navigator.share({ title: 'DF Message', text: text }); } 
+            catch (err) { console.log("Share failed"); }
+        } else {
+            alert("Use Copy Text instead!");
+        }
+    }
+
+    // PWA Service Workerን ለአፑ የሚያነቃቃ ኮድ
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(reg => console.log('Service Worker ተመዝግቧል!'))
+                .catch(err => console.log('ምዝገባው አልተሳካም፦', err));
+        });
+    }
+</script>
+</body>
+</html>
